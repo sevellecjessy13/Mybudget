@@ -32,6 +32,21 @@ Construire un outil de suivi de finance personnelle mensuelle avec règle 50/30/
 
 ## What's Been Implemented (2026-05-30)
 
+### PWA Mobile (NOUVEAU - 2026-05-30)
+- **Progressive Web App** installable sur iOS et Android
+- **Service Worker** avec cache offline (network-first pour API, cache-first pour assets)
+- **Mode hors ligne** avec banner d'indicateur visuel
+- **Notifications de rappel** mensuelles (3 derniers jours du mois) pour saisir l'épargne réelle
+- **Prompt d'installation** automatique (Android) + guide visuel (iOS)
+- **Manifest PWA** complet avec shortcuts (Tableau de bord, Objectifs, Vue annuelle)
+- **Optimisation tactile**:
+  - Bottom navigation mobile (3 onglets)
+  - Top bar mobile avec accès rapide aux notifications
+  - Touch targets min 44px (Apple HIG)
+  - Safe-area insets iOS (notch + bottom home indicator)
+  - Font-size 16px pour éviter le zoom iOS sur input focus
+  - Grille 2x2 responsive sur mobile
+
 ### Backend Endpoints (29/29 tests passing)
 - `GET /api/profiles` - Liste des 4 profils
 - `PUT /api/profiles/personnalise` - Modifier profil personnalisé (0-45%)
