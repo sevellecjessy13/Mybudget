@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import CircularSlider from "@/components/CircularSlider";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -22,10 +23,12 @@ const ProfileSelector = ({ profiles, currentProfile, onProfileChange, onProfiles
   }, [customProfile]);
 
   const handleProfileClick = (profileName) => {
-    if (profileName === "Personnalisé") {
-      setCustomDialogOpen(true);
-    }
     onProfileChange(profileName);
+  };
+
+  const handleOpenCustomDialog = (e) => {
+    e.stopPropagation();
+    setCustomDialogOpen(true);
   };
 
   const handleSaveCustomProfile = async () => {
@@ -36,12 +39,7 @@ const ProfileSelector = ({ profiles, currentProfile, onProfileChange, onProfiles
       toast.success("Profil personnalisé mis à jour");
       setCustomDialogOpen(false);
       onProfilesChanged();
-      // Ensure profile is active
-      if (currentProfile !== "Personnalisé") {
-        onProfileChange("Personnalisé");
-      } else {
-        onProfileChange("Personnalisé"); // re-trigger
-      }
+      onProfileChange("Personnalisé");
     } catch (error) {
       console.error(error);
       toast.error("Erreur lors de la mise à jour");
@@ -74,23 +72,37 @@ const ProfileSelector = ({ profiles, currentProfile, onProfileChange, onProfiles
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {profiles.map((profile) => {
           const isActive = profile.name === currentProfile;
+          const isCustom = profile.name === "Personnalisé";
           return (
-            <button
-              key={profile.name}
-              data-testid={`profile-${profile.name.toLowerCase().replace('ê', 'e').replace('é', 'e')}-btn`}
-              onClick={() => handleProfileClick(profile.name)}
-              className="rounded-lg px-3 py-3 transition-all text-left hover:opacity-90"
-              style={{
-                backgroundColor: isActive ? '#2C5E4E' : '#F2EFE9',
-                color: isActive ? '#FFFFFF' : '#2A2A2A',
-                border: isActive ? 'none' : '1px solid #E5E0D8'
-              }}
-            >
-              <div className="font-medium text-sm">{profile.name}</div>
-              <div className="text-xs mono-font opacity-80 mt-1">
-                {profile.needs_percent}/{profile.wants_percent}/{profile.savings_percent}
-              </div>
-            </button>
+            <div key={profile.name} className="relative">
+              <button
+                data-testid={`profile-${profile.name.toLowerCase().replace('ê', 'e').replace('é', 'e')}-btn`}
+                onClick={() => handleProfileClick(profile.name)}
+                className="w-full rounded-lg px-3 py-3 transition-all text-left hover:opacity-90"
+                style={{
+                  backgroundColor: isActive ? '#2C5E4E' : '#F2EFE9',
+                  color: isActive ? '#FFFFFF' : '#2A2A2A',
+                  border: isActive ? 'none' : '1px solid #E5E0D8'
+                }}
+              >
+                <div className="font-medium text-sm pr-6">{profile.name}</div>
+                <div className="text-xs mono-font opacity-80 mt-1">
+                  {profile.needs_percent}/{profile.wants_percent}/{profile.savings_percent}
+                </div>
+              </button>
+              {isCustom && (
+                <button
+                  type="button"
+                  data-testid="customize-personnalise-btn"
+                  onClick={handleOpenCustomDialog}
+                  className="absolute top-2 right-2 p-1 rounded hover:bg-black/10 transition-colors"
+                  style={{ color: isActive ? '#FFFFFF' : '#6B6A65' }}
+                  aria-label="Configurer profil personnalisé"
+                >
+                  <Settings2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -124,10 +136,12 @@ const ProfileSelector = ({ profiles, currentProfile, onProfileChange, onProfiles
         <DialogContent style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E0D8', maxWidth: '420px' }}>
           <DialogHeader>
             <DialogTitle style={{ color: '#2A2A2A' }}>Profil Personnalisé</DialogTitle>
+            <DialogDescription style={{ color: '#6B6A65' }}>
+              Réglez votre pourcentage d'épargne souhaité avec le curseur circulaire.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-6 py-4">
             <div className="text-sm text-center" style={{ color: '#6B6A65' }}>
-              Ajustez votre % d'épargne souhaité.<br/>
               Les besoins restent à 50%, les loisirs s'ajustent automatiquement.
             </div>
             

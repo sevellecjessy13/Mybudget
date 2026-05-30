@@ -171,19 +171,21 @@ const CircularSlider = ({ value, onChange, min = 0, max = 45, size = 180, label 
           x={center}
           y={center - 8}
           textAnchor="middle"
-          fontSize="36"
+          dominantBaseline="middle"
+          fontSize="32"
           fontWeight="600"
           fill="#2A2A2A"
           fontFamily="'IBM Plex Mono', monospace"
           data-testid="slider-value"
         >
-          {value}%
+          {`${value}%`}
         </text>
         <text
           x={center}
-          y={center + 18}
+          y={center + 22}
           textAnchor="middle"
-          fontSize="11"
+          dominantBaseline="middle"
+          fontSize="10"
           fill="#6B6A65"
           fontFamily="'IBM Plex Sans', sans-serif"
           letterSpacing="2"

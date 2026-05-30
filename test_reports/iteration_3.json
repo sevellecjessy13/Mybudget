@@ -1,0 +1,48 @@
+{
+  "summary": "Frontend retest (iteration_3) of the Personnalisé profile dialog fix and regressions. The previously CRITICAL bug from iteration_2 (dialog not opening) is RESOLVED. All 13 critical UI flows now pass.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "load_dashboard": "PASS",
+    "default_profile_is_standard": "PASS (Standard active on load, bg=rgb(44,94,78))",
+    "open_custom_dialog_via_settings_icon": "PASS (data-testid='customize-personnalise-btn' opens the Dialog; role=dialog count=1, circular-slider count=1)",
+    "slider_center_shows_percent": "PASS (e.g. '20%', '22%', '8%' displayed via SVG <text> with dominantBaseline=middle)",
+    "slider_click_changes_value": "PASS (clicking different positions changed value: 20 -> 22 -> 0 -> 8)",
+    "loisirs_auto_adjust_100_minus_50_minus_savings": "PASS (savings=0 -> wants=50; savings=22 -> wants=28)",
+    "save_custom_profile_applies": "PASS (after Appliquer, Personnalisé becomes active with 50/28/22)",
+    "switch_back_to_standard": "PASS",
+    "incomes_named_add_delete": "PASS",
+    "charges_named_with_category_add_delete": "PASS (Radix custom Select requires click trigger + click [role=option])",
+    "loisirs_named_no_category_add_delete": "PASS",
+    "sidebar_navigation_objectifs_and_back": "PASS",
+    "goals_crud_and_quick_add": "PASS (create, quick-add-10, delete all work)"
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_finance_api.py (29/29 backend tests still green per iteration_2)"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ProfileSelector.js: decoupling the Dialog trigger from the profile-select button (via the dedicated Settings2 icon with data-testid='customize-personnalise-btn') correctly fixed the dialog-not-opening race. handleOpenCustomDialog properly calls e.stopPropagation() so the parent button click does not fire.",
+    "CircularSlider.js: SVG <text> now renders `${value}%` with dominantBaseline='middle' — value visible & centered. Note for future test agents: SVG <text> nodes must be read with .text_content(), not .inner_text() in Playwright.",
+    "DialogDescription added in ProfileSelector but other Dialogs (IncomeSection, ChargesSection, LoisirsSection, Goals, manage-categories) still emit the Radix 'Missing Description or aria-describedby' console warning. Low priority a11y polish.",
+    "Backend PUT /api/profiles/personnalise correctly clamps savings_percent to 0-45 and persists; UI now exposes this through the slider as expected."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (29/29 from iteration_2, no regression)",
+    "frontend": "100% (13/13 critical flows)"
+  },
+  "test_credentials": "N/A (no auth, per /app/memory/test_credentials.md)",
+  "seed_data_creation": "All TEST_-prefixed entries (TEST_Salary, TEST_Loyer2, TEST_Cine3, TEST_Voyage) were deleted in-test. Personnalisé profile was reset to savings_percent=20 via PUT /api/profiles/personnalise after testing. Active month profile reset to Standard.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "iteration_2 critical bug is fixed. The Personnalisé Dialog is opened via the dedicated Settings2 icon button [data-testid='customize-personnalise-btn'] placed inside the Personnalisé card; clicking the main [data-testid='profile-personnalise-btn'] only sets the active profile and does NOT open the dialog (by design). The Radix Select inside the Add-charge dialog requires clicking the trigger and then a [role='option'] (not page.select_option). SVG <text> values must be read via .text_content().",
+  "rca_of_the_iteration_2_issue": "Root cause was the original handleProfileClick simultaneously opening the Dialog state AND firing onProfileChange which triggered a toast + parent re-render, causing Radix Dialog to interpret the cascading pointer event as a dismiss before mounting. Fix: dedicated Settings2 icon button with its own onClick that calls e.stopPropagation() then setCustomDialogOpen(true), fully decoupled from the profile selection. Confirmed dialog mounts and slider renders the value text correctly."
+}
