@@ -1,0 +1,53 @@
+{
+  "summary": "Backend: 29/29 pytest tests pass for the refactored API (profiles, categories, incomes, budgets, expenses, savings-goals). Frontend: All major flows work (sidebar nav, multiple incomes, named charges with categories, named loisirs, profile switching Standard/Fêtard/Rat, actual savings, goals CRUD, annual view) EXCEPT one critical bug: the Personnalisé profile dialog (circular slider) NEVER opens, so users cannot configure their custom epargne%.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ProfileSelector.js (Personnalisé dialog)",
+        "issue": "Clicking the 'Personnalisé' profile button activates the profile but the configuration Dialog (circular slider to choose savings 0-45%) never renders/opens in the DOM. Verified twice with dialog count = 0 and slider count = 0 after click. Without this dialog users cannot adjust the custom savings percent from the UI (only via backend PUT /api/profiles/personnalise).",
+        "selector": "[data-testid=\"profile-personnalise-btn\"] / expected [data-testid=\"circular-slider\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Dialog components (all)",
+        "issue": "Console warning on every dialog open: 'Missing Description or aria-describedby={undefined} for DialogContent'. Should add <DialogDescription> for accessibility.",
+        "selector": "All <DialogContent>",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_finance_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "FIX CRITICAL: Personnalisé profile dialog does not open on click in ProfileSelector.js. Suspected cause: setCustomDialogOpen(true) runs synchronously but the parent onProfileChange() triggers an async API call + loadData() that may interfere with the Radix Dialog mounting/focus management, or React 18 batching/state-resets the local useState. Suggested fix: open the dialog AFTER awaiting onProfileChange (or before, but guard against parent state forcing a re-render). Alternatively, decouple the dialog open trigger from onProfileChange — e.g., always open the dialog first and only call onProfileChange after the user saves.",
+    "Add <DialogDescription> components to satisfy a11y warning across all shadcn dialogs."
+  ],
+  "critical_code_review_comments": [
+    "ProfileSelector.handleProfileClick simultaneously opens dialog AND calls onProfileChange which triggers parent loadData() — this race likely causes the dialog to not render. Recommend opening dialog independently (e.g., via a dedicated 'Personnaliser' icon-button) rather than coupling it to the profile selection click.",
+    "Frontend Dialog content lacks DialogDescription/aria-describedby — accessibility regression.",
+    "Backend recalculate_budget logic correctly enforces savings reduction when needs > 50% (verified in test_needs_overage_adjusts_savings).",
+    "Default categories (loyer/assurance/courses/abonnements) cannot be deleted — proper 400 response confirmed.",
+    "Personnalisé profile is_custom flag correctly set; needs locked at 50%; savings clamped 0-45 — invalid values correctly rejected with 400."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_finance_api.py (rewritten for new refactored API: incomes, savings-goals, categories, /budgets/profile, /actual-savings, /profiles/personnalise; added python-dotenv loading of frontend/.env for REACT_APP_BACKEND_URL)"
+  ],
+  "success_rate": {
+    "backend": "100% (29/29)",
+    "frontend": "~90% (1 critical dialog bug; all other flows working)"
+  },
+  "test_credentials": "N/A - no authentication required (per /app/memory/test_credentials.md)",
+  "seed_data_creation": "All TEST_ prefixed data created during testing was cleaned up via teardown fixtures and a final cleanup script. Personnalisé profile reset to savings_percent=20. May 2026 budget profile reset to Standard.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test suite at /app/backend/tests/test_finance_api.py uses pytest and dotenv-loads REACT_APP_BACKEND_URL from frontend/.env. Future month YEAR=2099, MONTH=11/12 is used to avoid colliding with real user data; auto-cleans before/after. Frontend Personnalisé dialog bug must be fixed; once fixed re-test the slider value range (0-45 cap, wants auto = 100-50-savings) and 'save-custom-profile-btn' persistence.",
+  "rca of the issue": "ProfileSelector.handleProfileClick sets setCustomDialogOpen(true) then synchronously calls onProfileChange(profileName) which triggers an async PUT /api/budgets/profile in the parent followed by loadData() that refetches profiles & budget. While the local dialog state is preserved across re-renders normally, the Radix Dialog open transition appears to be aborted (no DOM node ever appears, count=0 immediately after the click). Most likely cause: the parent re-render mounts a Sonner toast (`Profil: Personnalisé`) which steals focus / triggers a pointerDownOutside event that Radix interprets as a dismiss before the Dialog content has rendered. Reproduction: navigate to dashboard, click 'Personnalisé' button. Expected: slider dialog appears. Actual: no dialog rendered (verified via Playwright role=dialog count=0 and [data-testid='circular-slider'] count=0). Mitigation options: (1) wrap setCustomDialogOpen in setTimeout(()=>..., 0) to defer past the parent re-render; (2) only open the dialog when profileName==='Personnalisé' AND don't auto-fire onProfileChange — make the dialog itself call onProfileChange after save; (3) add a dedicated 'Personnaliser' edit icon on the Personnalisé card to trigger the dialog independently."
+}
