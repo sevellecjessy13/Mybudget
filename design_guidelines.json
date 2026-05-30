@@ -1,0 +1,76 @@
+{
+  "theme": "light",
+  "archetype": "Organic & Earthy",
+  "design_philosophy": "Stress-free, tactile, and grounded personal finance. Avoid typical cold fintech blues; use warm sands, bone whites, and deep forest green to instill calm and trust.",
+  "colors": {
+    "background": "#F9F8F6",
+    "surface": "#FFFFFF",
+    "surface_secondary": "#F2EFE9",
+    "primary": "#2C5E4E",
+    "primary_hover": "#224A3D",
+    "accent_needs": "#D97757",
+    "accent_wants": "#E2C391",
+    "accent_savings": "#2C5E4E",
+    "text_primary": "#2A2A2A",
+    "text_secondary": "#6B6A65",
+    "border": "#E5E0D8",
+    "danger": "#B91C1C",
+    "danger_bg": "#FEF2F2"
+  },
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "body_font": "IBM Plex Sans",
+    "mono_font": "IBM Plex Mono",
+    "h1": "text-4xl sm:text-5xl tracking-tight font-medium text-[#2A2A2A]",
+    "h2": "text-2xl sm:text-3xl tracking-tight font-medium text-[#2A2A2A]",
+    "h3": "text-xl sm:text-2xl tracking-tight font-medium text-[#2A2A2A]",
+    "body": "text-base text-[#6B6A65] leading-relaxed",
+    "numbers": "font-mono tracking-tight font-medium",
+    "overline": "text-xs uppercase tracking-[0.2em] font-medium text-[#6B6A65]"
+  },
+  "layout": {
+    "grid_system": "Control Room Grid (Dense, Data-heavy)",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8",
+    "spacing": "Generous paddings (p-6, p-8) inside widgets. Grid gap-6.",
+    "surfaces": "Neumorphism mix with flat solid. Surfaces have flat white/bone backgrounds with 1px border (#E5E0D8), rounded-xl (12px). No heavy shadows, use subtle ambient lift on hover."
+  },
+  "components": {
+    "cards": "Use flat solid surfaces, rounded-xl, 1px border. Drop shadow only on hover. Inner padding p-6 or p-8.",
+    "buttons": "Primary: bg-[#2C5E4E] text-white hover:bg-[#224A3D]. Secondary: bg-[#F2EFE9] text-[#2A2A2A] hover:bg-[#E5E0D8]. Rounded-md. Must include data-testid.",
+    "forms": "Shadcn UI inputs. bg-white border-[#E5E0D8] focus:border-[#2C5E4E] focus:ring-1 focus:ring-[#2C5E4E]. Must include data-testid.",
+    "charts": "Recharts via Shadcn. Use the defined palette (Needs: #D97757, Wants: #E2C391, Savings: #2C5E4E) for consistency across all graphs.",
+    "icons": "lucide-react for standard icons. Use 1.5 stroke width for a slightly bolder, more physical appearance."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "dashboard_banner",
+        "url": "https://images.pexels.com/photos/10487257/pexels-photo-10487257.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Abstract warm sand texture used as a subtle background header for the 'Annual Review' or 'Profile Selection' section. Overlay with bg-white/80 backdrop-blur-md for text legibility."
+      },
+      {
+        "category": "user_avatar",
+        "url": "https://images.pexels.com/photos/9063613/pexels-photo-9063613.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "User profile avatar for the top navigation bar."
+      }
+    ]
+  },
+  "key_features_mapping": {
+    "profile_selector": "A dedicated toggle/segmented control at the top or in settings to switch between 'Standard (50/30/20)', 'Fêtard (50/40/10)', 'Rat (50/15/35)', and 'Personnalisé'.",
+    "monthly_tracking": "Main dashboard view showing current month. Large typography for Total Income, Total Expenses, and Savings.",
+    "rule_visualization": "A large progress bar or donut chart breaking down the current month's expenses into Needs (Charges), Wants (Loisirs), and Savings (Epargne), compared against the active profile's target percentages. If Needs > Target %, show a dynamic warning and visually adjust the Savings target downwards.",
+    "category_management": "A list/grid of expense categories. 'Loyer', 'Assurance', 'Courses', 'Abonnements' as defaults. Include an '+ Ajouter' button. Must include data-testid on items and buttons.",
+    "history_annual_view": "A secondary tab or page showing a bar chart of the entire year. Allows comparing months."
+  },
+  "instructions_to_main_agent": [
+    "Build the dashboard using React, Tailwind CSS, and Shadcn UI (.js/.jsx files only, no .tsx).",
+    "Ensure all text, labels, and placeholders are in French as requested by the user.",
+    "Implement the Layout using CSS Grid (grid-cols-1 md:grid-cols-3 lg:grid-cols-4) with gap-6. The main visualization chart should span 2 or 3 columns.",
+    "Data persistence should be wired to a MongoDB backend. For the frontend UI, ensure loading states and skeleton loaders exist while fetching.",
+    "Ensure the fonts Cabinet Grotesk, IBM Plex Sans, and IBM Plex Mono are loaded via Google Fonts or standard imports.",
+    "Use Recharts for all graphs. Apply the custom colors from this JSON for the charts.",
+    "CRITICAL: All interactive elements and key informational outputs MUST have a data-testid attribute (e.g., data-testid='profile-selector', data-testid='add-expense-btn', data-testid='total-savings-value').",
+    "The budget rule logic must be dynamic: if user selects 'Fêtard', targets update to 50/40/10. If 'Charges' exceed the 50% target, visually show the 'Savings' target decreasing and highlight the overage in the UI.",
+    "Do not use card components blindly everywhere; mix flat dense lists with bordered sections to create visual rhythm. Adhere strictly to the defined padding and spacing system."
+  ]
+}
