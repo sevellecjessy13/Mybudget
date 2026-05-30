@@ -1,0 +1,38 @@
+{
+  "summary": "Tested backend API (15 pytest tests) and frontend UI (Dashboard + Vue Annuelle). 14/15 backend tests pass. One critical backend bug: GET /api/budgets/year/{year} returns 422 due to FastAPI route ordering conflict with /api/budgets/{month}/{year}. This breaks the Vue Annuelle feature. Frontend Dashboard loads correctly, profile selector works (Standard/Fêtard/Rat/Personnalisé), income modification works, profile switching works (50/30/20 → 50/40/10), pie chart renders. All default categories and Loisirs section displayed correctly with EUR currency.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/budgets/year/{year}", "issue": "Returns 422 'Input should be a valid integer'. FastAPI route /api/budgets/{month}/{year} (defined on L155) is registered BEFORE /api/budgets/year/{year} (L255). FastAPI matches the first one and tries to parse 'year' string as month int → 422. Fix: Move the @api_router.get('/budgets/year/{year}') route definition ABOVE @api_router.get('/budgets/{month}/{year}') in server.py.", "priority": "CRITICAL"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Vue Annuelle", "issue": "Page loads but shows 'Erreur lors du chargement des données annuelles' toast and all totals are 0.00 € + empty bar chart. Root cause = backend critical bug above (GET /api/budgets/year/2026 → 422).", "affected_selectors": ["annual-view-link"]}
+    ],
+    "design_issues": [
+      {"screen": "Browser tab title", "issues": ["Page <title> is 'Emergent | Fullstack App' — should be updated to reflect 'Suivi Financier' branding"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_finance_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "FIX (critical): Reorder route definitions in /app/backend/server.py — move `@api_router.get('/budgets/year/{year}')` ABOVE `@api_router.get('/budgets/{month}/{year}')`. After this fix, Vue Annuelle will load correctly. Backend test test_yearly_budgets will pass.",
+    "Update public/index.html <title> from 'Emergent | Fullstack App' to a finance-app appropriate title.",
+    "(Optional) Tested features not exercised in UI deeply due to scope: expense add/delete via category accordions, custom category creation, month navigation persistence, 'Personnalisé' custom profile flow, needs-overage warning UI (backend logic verified: savings_percent correctly reduced when needs > 50%)."
+  ],
+  "critical_code_review_comments": [
+    "Route ordering bug in server.py (described above) — FastAPI uses first-match for path params.",
+    "server.py uses deprecated @app.on_event('startup'/'shutdown') — should migrate to lifespan context manager (FastAPI ≥0.93).",
+    "Custom profile POST forces name='Personnalisé' and ignores the payload's name field — works as designed but the BudgetProfile.name in request body is misleading; consider removing it from the request schema.",
+    "Float precision: amounts stored as Python float; for currency it's safer to use Decimal or store integer cents."
+  ],
+  "updated_files": ["/app/backend/tests/test_finance_api.py (new)"],
+  "success_rate": {"backend": "93%", "frontend": "90%"},
+  "test_credentials": "No auth required (per /app/memory/test_credentials.md).",
+  "seed_data_creation": "Backend tests use month=11/year=2099 to avoid colliding with real data; tests are self-cleaning via fixture teardown.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "After main agent reorders the yearly-budgets route, re-run `pytest /app/backend/tests/test_finance_api.py -v` (expect 15/15 pass) and verify Vue Annuelle UI no longer shows the error toast. Also worth deeper UI testing of: expense add via category +, custom category creation, Personnalisé profile flow, multi-month navigation + data persistence across months.",
+  "rca of the issue": "FastAPI registers routes in declaration order and matches the FIRST pattern whose path-param signature accepts the incoming URL. `/budgets/{month}/{year}` (declared L155) has two int path params; when client requests `/budgets/year/2026`, FastAPI matches this route first, attempts to coerce month='year' to int and raises 422 before even trying `/budgets/year/{year}` (declared L255). Reproduction: `curl https://finance-mensuel.preview.emergentagent.com/api/budgets/year/2026` → 422. Mitigation: move the more specific literal route (`/budgets/year/{year}`) before the parameterized one in server.py."
+}
