@@ -2,6 +2,11 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -10,10 +15,14 @@ body {
   color: #2A2A2A;
   margin: 0;
   padding: 0;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .App {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .heading-font {
@@ -30,4 +39,62 @@ body {
   font-family: 'IBM Plex Mono', monospace;
   font-weight: 500;
   letter-spacing: -0.02em;
+}
+
+/* Safe area for iOS notch */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Touch target minimum size (Apple HIG: 44pt, Material: 48dp) */
+button,
+[role="button"],
+a[data-testid] {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Buttons inside dialogs/forms should still respect inline sizing on desktop */
+@media (min-width: 1024px) {
+  button.h-8, button.h-6 {
+    min-height: unset;
+  }
+}
+
+/* Better scroll on iOS */
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent zoom on input focus on iOS */
+@media (max-width: 1024px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Standalone mode (when installed as PWA) */
+@media (display-mode: standalone) {
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* Smoother animations on mobile */
+@media (prefers-reduced-motion: no-preference) {
+  .transition-all {
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }

@@ -1,0 +1,44 @@
+{
+  "short_name": "Finances",
+  "name": "Suivi Financier - Gestion Budget Personnel",
+  "description": "Suivez vos finances personnelles avec la règle 50/30/20",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#2C5E4E",
+  "background_color": "#F9F8F6",
+  "orientation": "portrait-primary",
+  "lang": "fr-FR",
+  "categories": ["finance", "productivity", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "Tableau de bord",
+      "url": "/",
+      "description": "Voir le tableau de bord"
+    },
+    {
+      "name": "Objectifs",
+      "url": "/objectifs",
+      "description": "Voir mes objectifs d'épargne"
+    },
+    {
+      "name": "Vue annuelle",
+      "url": "/annuel",
+      "description": "Comparer mes mois"
+    }
+  ]
+}

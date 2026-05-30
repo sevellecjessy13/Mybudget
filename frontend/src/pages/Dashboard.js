@@ -103,30 +103,31 @@ const Dashboard = () => {
     <div className="min-h-screen">
       {/* Header */}
       <div className="border-b" style={{ borderColor: '#E5E0D8', backgroundColor: '#FFFFFF' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="flex items-center justify-between mb-3">
             <div>
-              <h1 className="text-3xl sm:text-4xl tracking-tight font-medium" style={{ color: '#2A2A2A' }}>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl tracking-tight font-medium" style={{ color: '#2A2A2A' }}>
                 Tableau de bord
               </h1>
-              <p className="text-sm mt-1" style={{ color: '#6B6A65' }}>
+              <p className="text-xs sm:text-sm mt-1" style={{ color: '#6B6A65' }}>
                 Suivez vos finances en temps réel
               </p>
             </div>
           </div>
           
           {/* Month Navigator */}
-          <div className="flex items-center justify-center gap-4" data-testid="month-navigator">
+          <div className="flex items-center justify-center gap-3 sm:gap-4" data-testid="month-navigator">
             <Button
               data-testid="prev-month-btn"
               onClick={handlePrevMonth}
               variant="ghost"
               size="icon"
               style={{ color: '#2C5E4E' }}
+              className="h-11 w-11"
             >
               <ChevronLeft className="h-5 w-5" />
             </Button>
-            <div className="text-2xl tracking-tight font-medium min-w-[200px] text-center" style={{ color: '#2A2A2A' }} data-testid="current-month-label">
+            <div className="text-lg sm:text-2xl tracking-tight font-medium min-w-[160px] sm:min-w-[200px] text-center" style={{ color: '#2A2A2A' }} data-testid="current-month-label">
               {monthNames[month - 1]} {year}
             </div>
             <Button
@@ -135,6 +136,7 @@ const Dashboard = () => {
               variant="ghost"
               size="icon"
               style={{ color: '#2C5E4E' }}
+              className="h-11 w-11"
             >
               <ChevronRight className="h-5 w-5" />
             </Button>
@@ -143,7 +145,7 @@ const Dashboard = () => {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* Profile Selector with objectives in evidence */}
         <ProfileSelector
           profiles={profiles}
@@ -153,56 +155,56 @@ const Dashboard = () => {
         />
 
         {/* Top: Summary cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div
-            className="p-5 rounded-xl border"
+            className="p-4 sm:p-5 rounded-xl border"
             style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E0D8' }}
             data-testid="income-summary-card"
           >
-            <div className="text-xs uppercase tracking-wider font-medium mb-2" style={{ color: '#6B6A65' }}>
+            <div className="text-[10px] sm:text-xs uppercase tracking-wider font-medium mb-1 sm:mb-2" style={{ color: '#6B6A65' }}>
               Revenus
             </div>
-            <div className="mono-font text-2xl font-medium" style={{ color: '#2C5E4E' }}>
+            <div className="mono-font text-lg sm:text-2xl font-medium" style={{ color: '#2C5E4E' }}>
               {budget?.income?.toFixed(2) || '0.00'} €
             </div>
           </div>
 
           <div
-            className="p-5 rounded-xl border"
+            className="p-4 sm:p-5 rounded-xl border"
             style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E0D8' }}
             data-testid="expenses-summary-card"
           >
-            <div className="text-xs uppercase tracking-wider font-medium mb-2" style={{ color: '#6B6A65' }}>
+            <div className="text-[10px] sm:text-xs uppercase tracking-wider font-medium mb-1 sm:mb-2" style={{ color: '#6B6A65' }}>
               Dépenses
             </div>
-            <div className="mono-font text-2xl font-medium" style={{ color: '#D97757' }}>
+            <div className="mono-font text-lg sm:text-2xl font-medium" style={{ color: '#D97757' }}>
               {totalExpenses.toFixed(2)} €
             </div>
           </div>
 
           <div
-            className="p-5 rounded-xl border"
+            className="p-4 sm:p-5 rounded-xl border"
             style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E0D8' }}
             data-testid="savings-theoretical-card"
           >
-            <div className="text-xs uppercase tracking-wider font-medium mb-2" style={{ color: '#6B6A65' }}>
+            <div className="text-[10px] sm:text-xs uppercase tracking-wider font-medium mb-1 sm:mb-2" style={{ color: '#6B6A65' }}>
               Épargne théorique
             </div>
-            <div className="mono-font text-2xl font-medium flex items-center gap-1" style={{ color: actualSavings < 0 ? '#B91C1C' : '#2C5E4E' }}>
-              {actualSavings < 0 ? <TrendingDown className="h-5 w-5" /> : <TrendingUp className="h-5 w-5" />}
-              {actualSavings.toFixed(2)} €
+            <div className="mono-font text-lg sm:text-2xl font-medium flex items-center gap-1" style={{ color: actualSavings < 0 ? '#B91C1C' : '#2C5E4E' }}>
+              {actualSavings < 0 ? <TrendingDown className="h-4 w-4 sm:h-5 sm:w-5" /> : <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />}
+              <span className="truncate">{actualSavings.toFixed(2)} €</span>
             </div>
           </div>
 
           <div
-            className="p-5 rounded-xl border"
+            className="p-4 sm:p-5 rounded-xl border"
             style={{ backgroundColor: '#F0F4F2', borderColor: '#2C5E4E' }}
             data-testid="savings-actual-card"
           >
-            <div className="text-xs uppercase tracking-wider font-medium mb-2" style={{ color: '#6B6A65' }}>
+            <div className="text-[10px] sm:text-xs uppercase tracking-wider font-medium mb-1 sm:mb-2" style={{ color: '#6B6A65' }}>
               Épargne réelle
             </div>
-            <div className="mono-font text-2xl font-medium" style={{ color: '#2C5E4E' }}>
+            <div className="mono-font text-lg sm:text-2xl font-medium" style={{ color: '#2C5E4E' }}>
               {(budget?.actual_savings || 0).toFixed(2)} €
             </div>
           </div>
